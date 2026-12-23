@@ -1,0 +1,11 @@
+@CalcQuest.API_HostAddress = http://localhost:5189
+
+GET {{CalcQuest.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CalcQuest.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
