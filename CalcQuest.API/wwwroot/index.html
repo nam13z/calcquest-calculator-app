@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CalcQuest - Learn, Calculate, Level Up!</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <h1>🌱 CalcQuest</h1>
+        <div class="xp-display">
+            ⚡ 120 XP
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h2>Hey, mathematician! 👋</h2>
+            <p>Ready to sharpen your maths skills?</p>
+
+            <div class="level-info">
+                <span>Level 2</span>
+                <span>120 / 200 XP</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </section>
+
+        <section class="calculator-card">
+
+            <h2>🧮 Quick Calculator</h2>
+            <p>Let's crunch some numbers!</p>
+
+            <div class="calculator">
+
+                <div class="display" id="display">
+                    0
+                </div>
+
+                <div class="buttons">
+
+                    <button class="clear" data-action="clear">C</button>
+                    <button class="operator" data-operator="/">÷</button>
+                    <button class="operator" data-operator="*">×</button>
+                    <button class="operator" data-operator="-">−</button>
+
+                    <button data-digit="7">7</button>
+                    <button data-digit="8">8</button>
+                    <button data-digit="9">9</button>
+                    <button class="operator" data-operator="+">+</button>
+
+                    <button data-digit="4">4</button>
+                    <button data-digit="5">5</button>
+                    <button data-digit="6">6</button>
+                    <button class="operator" data-action="backspace">⌫</button>
+
+                    <button data-digit="1">1</button>
+                    <button data-digit="2">2</button>
+                    <button data-digit="3">3</button>
+                    <button class="equals" data-action="calculate">=</button>
+
+                    <button class="zero" data-digit="0">0</button>
+                    <button data-action="decimal">.</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
