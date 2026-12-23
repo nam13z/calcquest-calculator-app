@@ -73,52 +73,74 @@ function handleOperator(nextOperator) {
 
 // PERFORM CALCULATION
 
-function calculate() {
+
+async function calculate() {
 
     if (operator === null || firstOperand === null) {
         return;
     }
 
     const secondOperand = Number(currentInput);
-    let result;
 
-    switch (operator) {
+    // SELECT API ENDPOINT
 
-        case "+":
-            result = firstOperand + secondOperand;
-            break;
+    const endpoints = {
+        "+": "add",
+        "-": "subtract",
+        "*": "multiply",
+        "/": "divide"
+    };
 
-        case "-":
-            result = firstOperand - secondOperand;
-            break;
+    const endpoint = endpoints[operator];
 
-        case "*":
-            result = firstOperand * secondOperand;
-            break;
-
-        case "/":
-
-            if (secondOperand === 0) {
-                currentInput = "Cannot divide by zero";
-                firstOperand = null;
-                operator = null;
-                waitingForSecondOperand = true;
-
-                updateDisplay();
-                return;
-            }
-
-            result = firstOperand / secondOperand;
-            break;
+    if (!endpoint) {
+        return;
     }
 
-    currentInput = String(Number(result.toPrecision(12)));
+    // CREATE API URL
 
-    firstOperand = null;
-    operator = null;
-    waitingForSecondOperand = true;
+    const url = `/api/calculator/${endpoint}?a=${encodeURIComponent(firstOperand)}&b=${encodeURIComponent(secondOperand)}`;
 
-    updateDisplay();
+    try {
+
+        // SEND REQUEST TO C# BACKEND
+
+        const response = await fetch(url);
+
+        // HANDLE ERRORS
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(errorMessage);
+        }
+
+        // READ API RESPONSE
+
+        const result = await response.json();
+
+        // UPDATE CALCULATOR
+
+        currentInput = String(Number(result.toPrecision(12)));
+
+        firstOperand = null;
+        operator = null;
+        waitingForSecondOperand = true;
+
+        updateDisplay();
+
+    }
+    catch (error) {
+
+        currentInput = error.message || "Something went wrong";
+
+        firstOperand = null;
+        operator = null;
+        waitingForSecondOperand = true;
+
+        updateDisplay();
+
+    }
+
 }
 
 

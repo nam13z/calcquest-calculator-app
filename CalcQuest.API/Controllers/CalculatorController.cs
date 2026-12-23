@@ -8,34 +8,34 @@ namespace CalcQuest.API.Controllers
     {
         // ADDITION
         [HttpGet("add")]
-        public IActionResult Add(int a, int b)
+        public IActionResult Add(double a, double b)
         {
-            int result = a + b;
+            double result = a + b;
 
             return Ok(result);
         }
 
         // SUBTRACTION
         [HttpGet("subtract")]
-        public IActionResult Subtract(int a, int b)
+        public IActionResult Subtract(double a, double b)
         {
-            int result = a - b;
+            double result = a - b;
 
             return Ok(result);
         }
 
         // MULTIPLICATION
         [HttpGet("multiply")]
-        public IActionResult Multiply(int a, int b)
+        public IActionResult Multiply(double a, double b)
         {
-            int result = a * b;
+            double result = a * b;
 
             return Ok(result);
         }
 
         // DIVISION
         [HttpGet("divide")]
-        public IActionResult Divide(int a, int b)
+        public IActionResult Divide(double a, double b)
         {
             if (b == 0)
             {
@@ -49,14 +49,14 @@ namespace CalcQuest.API.Controllers
 
         // MODULUS
         [HttpGet("modulus")]
-        public IActionResult Modulus(int a, int b)
+        public IActionResult Modulus(double a, double b)
         {
             if (b == 0)
             {
                 return BadRequest("Cannot divide by zero.");
             }
 
-            int result = a % b;
+            double result = a % b;
 
             return Ok(result);
         }
