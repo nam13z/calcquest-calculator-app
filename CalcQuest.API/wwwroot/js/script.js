@@ -83,7 +83,6 @@ async function calculate() {
     const secondOperand = Number(currentInput);
 
     // SELECT API ENDPOINT
-
     const endpoints = {
         "+": "add",
         "-": "subtract",
@@ -98,29 +97,35 @@ async function calculate() {
     }
 
     // CREATE API URL
-
     const url = `/api/calculator/${endpoint}?a=${encodeURIComponent(firstOperand)}&b=${encodeURIComponent(secondOperand)}`;
 
     try {
 
         // SEND REQUEST TO C# BACKEND
-
         const response = await fetch(url);
 
         // HANDLE ERRORS
-
         if (!response.ok) {
             const errorMessage = await response.text();
             throw new Error(errorMessage);
         }
 
         // READ API RESPONSE
-
         const result = await response.json();
 
-        // UPDATE CALCULATOR
+        // ROUND RESULT
+        const roundedResult = Number(result.toPrecision(12));
 
-        currentInput = String(Number(result.toPrecision(12)));
+        // SAVE CALCULATION HISTORY
+        await saveCalculation(
+            firstOperand,
+            secondOperand,
+            operator,
+            roundedResult
+        );
+
+        // UPDATE CALCULATOR
+        currentInput = String(roundedResult);
 
         firstOperand = null;
         operator = null;
@@ -140,7 +145,36 @@ async function calculate() {
         updateDisplay();
 
     }
+}
 
+
+async function saveCalculation(a, b, operator, result) {
+
+    try {
+        const response = await fetch("/api/CalculationHistory", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                firstOperand: a,
+                secondOperand: b,
+                operator: operator,
+                result: result
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to save calculation history.");
+        }
+
+        console.log("Calculation saved successfully.");
+    }
+    catch (error) {
+        console.error("History error:", error);
+    }
 }
 
 
