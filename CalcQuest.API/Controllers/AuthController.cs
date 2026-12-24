@@ -2,6 +2,10 @@
 using Microsoft.AspNetCore.Identity;
 using CalcQuest.API.Models;
 using CalcQuest.API.DTOs;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace CalcQuest.API.Controllers
 {
@@ -11,9 +15,14 @@ namespace CalcQuest.API.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public AuthController(UserManager<ApplicationUser> userManager)
+        private readonly IConfiguration _configuration;
+
+        public AuthController(
+            UserManager<ApplicationUser> userManager,
+            IConfiguration configuration)
         {
             _userManager = userManager;
+            _configuration = configuration;
         }
 
         [HttpPost("register")]
@@ -64,6 +73,82 @@ namespace CalcQuest.API.Controllers
             return Ok(new
             {
                 message = "Account created successfully."
+            });
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginDto model)
+        {
+            // FIND USER
+            var user = await _userManager.FindByEmailAsync(model.Email);
+
+            if (user == null)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
+            }
+
+            // VERIFY PASSWORD
+            var passwordValid = await _userManager.CheckPasswordAsync(
+                user,
+                model.Password
+            );
+
+            if (!passwordValid)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
+            }
+
+            // GET USER ROLES
+            var roles = await _userManager.GetRolesAsync(user);
+
+            // CREATE JWT CLAIMS
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id),
+        new Claim(ClaimTypes.Name, user.UserName ?? ""),
+        new Claim(ClaimTypes.Email, user.Email ?? "")
+    };
+
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
+            // CREATE SIGNING KEY
+            var key = new SymmetricSecurityKey(
+                Convert.FromBase64String(
+                    _configuration["Jwt:Key"]!
+                )
+            );
+
+            var credentials = new SigningCredentials(
+                key,
+                SecurityAlgorithms.HmacSha256
+            );
+
+            // GENERATE TOKEN
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddHours(2),
+                signingCredentials: credentials
+            );
+
+            // RETURN TOKEN
+            return Ok(new
+            {
+                token = new JwtSecurityTokenHandler().WriteToken(token),
+                expiration = token.ValidTo,
+                email = user.Email,
+                displayName = user.DisplayName,
+                roles = roles
             });
         }
     }
