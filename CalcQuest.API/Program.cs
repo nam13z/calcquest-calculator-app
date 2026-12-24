@@ -1,4 +1,8 @@
+using CalcQuest.API.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddScoped<ICalculatorService, CalculatorService>();
 
 // Add services to the container.
 

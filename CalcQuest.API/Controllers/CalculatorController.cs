@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using CalcQuest.API.Services;
 
 namespace CalcQuest.API.Controllers
 {
@@ -6,59 +7,55 @@ namespace CalcQuest.API.Controllers
     [Route("api/[controller]")]
     public class CalculatorController : ControllerBase
     {
-        // ADDITION
+        private readonly ICalculatorService _calculatorService;
+
+        public CalculatorController(ICalculatorService calculatorService)
+        {
+            _calculatorService = calculatorService;
+        }
+
         [HttpGet("add")]
         public IActionResult Add(double a, double b)
         {
-            double result = a + b;
-
-            return Ok(result);
+            return Ok(_calculatorService.Add(a, b));
         }
 
-        // SUBTRACTION
         [HttpGet("subtract")]
         public IActionResult Subtract(double a, double b)
         {
-            double result = a - b;
-
-            return Ok(result);
+            return Ok(_calculatorService.Subtract(a, b));
         }
 
-        // MULTIPLICATION
         [HttpGet("multiply")]
         public IActionResult Multiply(double a, double b)
         {
-            double result = a * b;
-
-            return Ok(result);
+            return Ok(_calculatorService.Multiply(a, b));
         }
 
-        // DIVISION
         [HttpGet("divide")]
         public IActionResult Divide(double a, double b)
         {
-            if (b == 0)
+            try
             {
-                return BadRequest("Cannot divide by zero.");
+                return Ok(_calculatorService.Divide(a, b));
             }
-
-            double result = (double)a / b;
-
-            return Ok(result);
+            catch (DivideByZeroException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
-        // MODULUS
         [HttpGet("modulus")]
         public IActionResult Modulus(double a, double b)
         {
-            if (b == 0)
+            try
             {
-                return BadRequest("Cannot divide by zero.");
+                return Ok(_calculatorService.Modulus(a, b));
             }
-
-            double result = a % b;
-
-            return Ok(result);
+            catch (DivideByZeroException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }
